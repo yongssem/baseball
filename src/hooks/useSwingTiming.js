@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { TIMING, TIMING_WINDOW } from '../game/constants'
 
 /**
- * 스페이스바 입력 타이밍 판정.
+ * 스윙 버튼과 스페이스바 입력 타이밍 판정.
  * @param {Object} p
  * @param {boolean} p.active - 활성화 여부
  * @param {number} p.targetAt - 스트라이크존 도착 시각(ms, performance.now() 기준)
@@ -33,17 +33,21 @@ export default function useSwingTiming({ active, targetAt, onJudge }) {
     [targetAt, onJudge],
   )
 
+  const swing = useCallback(() => {
+    if (active) judge(performance.now())
+  }, [active, judge])
+
   useEffect(() => {
     if (!active) return
     const handler = (e) => {
-      if (e.code === 'Space' || e.key === ' ') {
-        e.preventDefault()
-        judge(performance.now())
-      }
+      if (e.defaultPrevented || e.repeat || (e.code !== 'Space' && e.key !== ' ')) return
+      if (e.target.closest?.('button:not(:disabled), input, select, textarea, [contenteditable]')) return
+      e.preventDefault()
+      swing()
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [active, judge])
+  }, [active, swing])
 
   // 활성 + 입력 없이 타깃 시각 + GOOD 윈도우가 지나면 자동 Miss 판정
   useEffect(() => {
@@ -58,5 +62,5 @@ export default function useSwingTiming({ active, targetAt, onJudge }) {
     return () => clearTimeout(t)
   }, [active, targetAt, onJudge])
 
-  return { pressedAt }
+  return { pressedAt, swing }
 }

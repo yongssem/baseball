@@ -5,6 +5,18 @@ import Footer from '../components/Footer'
 import Field from '../components/Field'
 import { SUBJECTS, GRADES, DIFFICULTIES, GAME_MODE } from '../game/constants'
 
+const updates = [
+  {
+    date: '2026-12-02',
+    changes: [
+      '첫 화면에서 최근 업데이트 날짜와 변경 내역을 볼 수 있어요.',
+      '태블릿과 휴대폰에서도 스윙 버튼으로 공을 칠 수 있어요.',
+      '타이밍 게이지의 색 칸과 실제 스윙 판정 시점을 맞췄어요.',
+    ],
+  },
+  { date: '2026-05-21', changes: ['AI 연결 없이도 준비된 문제로 바로 경기할 수 있어요.'] },
+]
+
 export default function Home({ onStart }) {
   const [subject, setSubject] = useState('math')
   const [grade, setGrade] = useState(3)
@@ -31,6 +43,22 @@ export default function Home({ onStart }) {
           <h1 className="font-score text-4xl text-coral leading-none">뚝딱야구</h1>
           <p className="text-xs opacity-70 mt-1">타이밍 + 퀴즈로 안타를 노려라!</p>
         </header>
+
+        <details className="mb-4 rounded-button border border-black/10 bg-white px-4 text-sm text-text">
+          <summary className="cursor-pointer py-2.5 font-semibold">
+            최근 업데이트: <time dateTime={updates[0].date}>{updates[0].date}</time>
+          </summary>
+          <ol className="space-y-2 pb-3">
+            {updates.map(({ date, changes }) => (
+              <li key={date}>
+                <time dateTime={date} className="font-semibold">{date}</time>
+                <ul className="ml-4 list-disc space-y-1 pt-1">
+                  {changes.map(change => <li key={change}>{change}</li>)}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </details>
 
         <div className="mb-4 rounded-card overflow-hidden bg-sky/30">
           <Field />

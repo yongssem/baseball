@@ -116,7 +116,7 @@ export default function Game({ settings, onFinish }) {
   }, [])
 
   const targetAt = useMemo(() => pitchStartedAt + pitchDuration, [pitchStartedAt, pitchDuration])
-  useSwingTiming({
+  const { swing } = useSwingTiming({
     active: phase === PHASE.PITCH_QUIZ,
     targetAt,
     onJudge: handleTimingJudge,
@@ -312,6 +312,15 @@ export default function Game({ settings, onFinish }) {
         {phase === PHASE.PITCH_QUIZ && (
           <div className="space-y-3">
             <TimingBar startedAt={pitchStartedAt} durationMs={pitchDuration} active />
+            <Button
+              type="button"
+              aria-keyshortcuts="Space"
+              className="w-full"
+              disabled={timingResult !== null}
+              onClick={swing}
+            >
+              스윙
+            </Button>
             <QuizCard
               question={pool.question}
               selected={selected}
@@ -320,7 +329,7 @@ export default function Game({ settings, onFinish }) {
               compact
             />
             <p className="text-center text-xs opacity-70">
-              ⌨️ 공이 가운데 오면 <span className="font-score text-coral">스페이스바</span>!
+              표시가 코랄색 칸에 오면 스윙 버튼이나 스페이스바를 눌러요.
             </p>
           </div>
         )}

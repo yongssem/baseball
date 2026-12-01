@@ -24,7 +24,7 @@ export function describeTrigger(trigger) {
     case TRIGGER.BEFORE_PITCH:
       return { title: '🔴 예측 타격', sub: '문제 먼저 풀고 스윙권 획득!' }
     case TRIGGER.DURING_PITCH:
-      return { title: '🟡 동시 타격', sub: '스페이스바 + 4지선다 동시!' }
+      return { title: '🟡 동시 타격', sub: '스윙 버튼 또는 스페이스바 + 4지선다!' }
     case TRIGGER.AFTER_HIT:
       return { title: '🟢 도주 타격', sub: '자동 타격 → 야수 잡기 전 문제!' }
     default:

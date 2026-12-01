@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { TIMING_WINDOW } from '../game/constants'
 
 /**
- * 타이밍 게이지: 0 → 100% 진행, 가운데가 Perfect 존.
+ * 타이밍 게이지: 공 도착 시각 뒤로 판정 유예 구간을 표시.
  * @param {Object} p
  * @param {number} p.startedAt - performance.now()
  * @param {number} p.durationMs - 공 비행시간
@@ -10,23 +10,25 @@ import { TIMING_WINDOW } from '../game/constants'
  */
 export default function TimingBar({ startedAt, durationMs, active }) {
   const [progress, setProgress] = useState(0)
+  const trackDuration = durationMs + TIMING_WINDOW.GOOD
 
   useEffect(() => {
     if (!active) return
     let raf
     const tick = () => {
       const now = performance.now()
-      const p = Math.min(1, Math.max(0, (now - startedAt) / durationMs))
+      const p = Math.min(1, Math.max(0, (now - startedAt) / trackDuration))
       setProgress(p)
       if (p < 1) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [active, startedAt, durationMs])
+  }, [active, startedAt, trackDuration])
 
   // Perfect/Good 윈도우를 % 로 환산하여 시각화
-  const perfectHalf = (TIMING_WINDOW.PERFECT / durationMs) * 100
-  const goodHalf = (TIMING_WINDOW.GOOD / durationMs) * 100
+  const targetPosition = (durationMs / trackDuration) * 100
+  const perfectHalf = (TIMING_WINDOW.PERFECT / trackDuration) * 100
+  const goodHalf = (TIMING_WINDOW.GOOD / trackDuration) * 100
 
   return (
     <div className="w-full">
@@ -35,7 +37,7 @@ export default function TimingBar({ startedAt, durationMs, active }) {
         <div
           className="absolute top-0 bottom-0 bg-mint/60"
           style={{
-            left: `calc(50% - ${goodHalf}%)`,
+            left: `${targetPosition - goodHalf}%`,
             width: `${goodHalf * 2}%`,
           }}
         />
@@ -43,7 +45,7 @@ export default function TimingBar({ startedAt, durationMs, active }) {
         <div
           className="absolute top-0 bottom-0 bg-coral/80"
           style={{
-            left: `calc(50% - ${perfectHalf}%)`,
+            left: `${targetPosition - perfectHalf}%`,
             width: `${perfectHalf * 2}%`,
           }}
         />
@@ -53,7 +55,6 @@ export default function TimingBar({ startedAt, durationMs, active }) {
           style={{ left: `calc(${progress * 100}% - 2px)` }}
         />
       </div>
-      <p className="text-center text-xs mt-1 opacity-70 font-score">SPACE!</p>
     </div>
   )
 }
